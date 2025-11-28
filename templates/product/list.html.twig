@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Маркетплейс{% endblock %}
+
+{% block body %}
+<div class="container">
+    <header>
+        <h1>Маркетплейс</h1>
+        <p class="subtitle">Знайдіть те, що вам потрібно</p>
+    </header>
+
+    <div class="filter-section">
+        <div class="filter-title">Фільтрувати за категорією:</div>
+        <div class="filter-buttons">
+            <a href="{{ path('product_list', {'search': currentSearch, 'sort': currentSort, 'order': currentOrder}) }}" 
+               class="filter-btn {% if not currentCategory %}active{% endif %}">
+                Всі товари
+            </a>
+            {% for category in categories %}
+                <a href="{{ path('product_list', {'category': category, 'search': currentSearch, 'sort': currentSort, 'order': currentOrder}) }}" 
+                   class="filter-btn {% if currentCategory == category %}active{% endif %}">
+                    {{ category }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="search-section">
+        <form method="GET" action="{{ path('product_list') }}" class="search-form">
+            <input type="text" name="search" value="{{ currentSearch }}" placeholder="Пошук за назвою..." class="search-input">
+            {% if currentCategory %}
+                <input type="hidden" name="category" value="{{ currentCategory }}">
+            {% endif %}
+            {% if currentSort %}
+                <input type="hidden" name="sort" value="{{ currentSort }}">
+            {% endif %}
+            {% if currentOrder %}
+                <input type="hidden" name="order" value="{{ currentOrder }}">
+            {% endif %}
+            <button type="submit" class="search-btn">Пошук</button>
+            {% if currentSearch %}
+                <a href="{{ path('product_list', {'category': currentCategory, 'sort': currentSort, 'order': currentOrder}) }}" class="clear-search">Очистити</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="sort-section">
+        <div class="sort-title">Сортувати:</div>
+        <div class="sort-buttons">
+            <a href="{{ path('product_list', {'category': currentCategory, 'search': currentSearch, 'sort': 'name', 'order': currentSort == 'name' and currentOrder == 'ASC' ? 'DESC' : 'ASC'}) }}" 
+               class="sort-btn {% if currentSort == 'name' %}active{% endif %}">
+                За назвою {% if currentSort == 'name' %}({{ currentOrder == 'ASC' ? 'А-Я' : 'Я-А' }}){% endif %}
+            </a>
+            <a href="{{ path('product_list', {'category': currentCategory, 'search': currentSearch, 'sort': 'price', 'order': currentSort == 'price' and currentOrder == 'ASC' ? 'DESC' : 'ASC'}) }}" 
+               class="sort-btn {% if currentSort == 'price' %}active{% endif %}">
+                За ціною {% if currentSort == 'price' %}({{ currentOrder == 'ASC' ? '↑' : '↓' }}){% endif %}
+            </a>
+        </div>
+    </div>
+
+    {% if products|length > 0 %}
+        <div class="products-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h2 class="product-name">{{ product.name }}</h2>
+                    <p class="product-description">{{ product.description }}</p>
+                    <div class="product-price">
+                        {{ product.price|number_format(0, ',', ' ') }} 
+                        <span class="currency">грн</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="stats">
+            {% if currentCategory %}
+                Показано <strong>{{ products|length }}</strong> товарів у категорії "{{ currentCategory }}"
+            {% else %}
+                Всього товарів: <strong>{{ products|length }}</strong>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="no-products">
+            <h2>Товари не знайдено</h2>
+            <p>Спробуйте вибрати іншу категорію або перегляньте всі товари</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
